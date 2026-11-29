@@ -1,0 +1,11 @@
+name: consent-registry
+fullname: consent-registry
+replicaCount: 2
+autoscaling:
+  minReplicas: 2
+  maxReplicas: 6
+tags:
+  project: consent
+  component: consent-registry
+  env: prod
+  owner: consent-squad

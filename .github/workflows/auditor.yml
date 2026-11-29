@@ -1,0 +1,31 @@
+name: auditor
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "23 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    uses: COPUR/EV_PNC_infra-modules/.github/workflows/ci-auditor.yml@100b612f3552db6f029b35d31c4b50bc83cf3742 # EV_PNC_infra-modules
+    with:
+      public: false
+      auditor-ref: 100b612f3552db6f029b35d31c4b50bc83cf3742
+
+  approve:
+    needs: audit
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: write
+      pull-requests: write
+      statuses: write
+      checks: read
+    uses: COPUR/EV_PNC_infra-modules/.github/workflows/ci-approver.yml@100b612f3552db6f029b35d31c4b50bc83cf3742 # EV_PNC_infra-modules
+    with:
+      approver-ref: 100b612f3552db6f029b35d31c4b50bc83cf3742
+      required-checks: "review / verdict"

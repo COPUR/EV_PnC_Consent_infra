@@ -1,0 +1,11 @@
+name: consent-decision
+fullname: consent-decision
+replicaCount: 2
+autoscaling:
+  minReplicas: 2
+  maxReplicas: 16
+tags:
+  project: consent
+  component: consent-decision
+  env: prod
+  owner: consent-squad

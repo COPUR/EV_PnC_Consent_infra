@@ -1,0 +1,6 @@
+primary_region = "tr-istanbul-1"
+standby_region = "tr-ankara-1"
+kms_consent_partition_ref = "vault://hsm-tr/partitions/consent-dev/cmk"
+redis_auth_secret_ref = "vault://secrets/consent-dev/redis-auth"
+gateway_truststore_ref = "vault://pki/consent-dev/mtls-truststore"
+allowed_partner_cidrs = ["10.40.0.0/16"]
