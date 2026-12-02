@@ -4,6 +4,6 @@ Consent Authority IaC implementing `ADR-0020` (`P1-02`) and `RC-NFR-002` dual TÃ
 
 ## Verification
 ```bash
-PYTHONDONTWRITEBYTECODE=1 python3 tools/validate_consent_infra.py
-PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v
+go vet ./... && go test -race -v ./...
+go run ./cmd/consent-infra-check
 ```
