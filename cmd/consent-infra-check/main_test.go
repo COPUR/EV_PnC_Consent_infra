@@ -41,8 +41,8 @@ func TestWorkflowsUseSelfHostedRunner(t *testing.T) {
 	if strings.Contains(ci, "runs-on: ubuntu-latest") {
 		t.Errorf("ci.yml must not hardcode runs-on: ubuntu-latest")
 	}
-	if !strings.Contains(ci, "runs-on: [self-hosted, linux, copur-free]") {
-		t.Errorf("ci.yml must use runs-on: [self-hosted, linux, copur-free]")
+	if !strings.Contains(ci, "runs-on: ${{ vars.CI_RUNNER || 'copur-free' }}") {
+		t.Errorf("ci.yml must use runs-on: ${{ vars.CI_RUNNER || 'copur-free' }}")
 	}
 	if !strings.Contains(ci, "concurrency:") {
 		t.Errorf("ci.yml must define concurrency:")
