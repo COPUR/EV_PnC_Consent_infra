@@ -74,6 +74,7 @@ func TestWorkflowsUseSelfHostedRunner(t *testing.T) {
 	}
 	review := string(reviewBytes)
 	for _, want := range []string{
+		"actions: write",
 		"ci-reviewer.yml@" + pinnedSHA,
 		"reviewer-ref: " + pinnedSHA,
 		runnerExpr,
