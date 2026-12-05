@@ -5,6 +5,7 @@ REPO_DIR="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
 MAC_GUARD="${MAC_GUARD:-$HOME/grok-handover/tools/mac_guard.sh}"
 ENV_FILE="${ENV_FILE:-$REPO_DIR/.env}"
 CRED_FILE="${AUTH_USER_FILE:-$HOME/grok-handover/deploy/con-deliverable/operator.credentials}"
+OVERRIDE_FILE="${COMPOSE_OVERRIDE_FILE:-$HOME/grok-handover/deploy/con-deliverable/compose.con-mvp.local.yml}"
 
 if [ -x "$MAC_GUARD" ]; then
   "$MAC_GUARD"
@@ -34,5 +35,10 @@ EOF
 fi
 
 cd "$REPO_DIR"
-docker compose -p con-mvp -f compose.con-mvp.yml --env-file "$ENV_FILE" up -d --build --wait
-docker compose -p con-mvp -f compose.con-mvp.yml ps
+if [ -f "$OVERRIDE_FILE" ]; then
+  docker compose -p con-mvp -f compose.con-mvp.yml -f "$OVERRIDE_FILE" --env-file "$ENV_FILE" up -d --build --wait
+  docker compose -p con-mvp -f compose.con-mvp.yml -f "$OVERRIDE_FILE" ps
+else
+  docker compose -p con-mvp -f compose.con-mvp.yml --env-file "$ENV_FILE" up -d --build --wait
+  docker compose -p con-mvp -f compose.con-mvp.yml ps
+fi
