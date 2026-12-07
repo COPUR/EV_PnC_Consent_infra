@@ -10,6 +10,7 @@ on:
 permissions:
   contents: read
   pull-requests: write
+  actions: write
 
 concurrency:
   group: review-${{ github.event.pull_request.number }}
@@ -17,9 +18,10 @@ concurrency:
 
 jobs:
   review:
-    uses: COPUR/EV_PNC_infra-modules/.github/workflows/ci-reviewer.yml@36e19a311ccfc7b4b09befa247e1b9a1ea86e251 # EV_PNC_infra-modules
+    uses: COPUR/EV_PNC_infra-modules/.github/workflows/ci-reviewer.yml@5baa08ba66b1017f1e4d086caf7b1e92ce8fb44a # EV_PNC_infra-modules
     with:
-      reviewer-ref: 36e19a311ccfc7b4b09befa247e1b9a1ea86e251 # same commit as above; selects the reviewer script
+      reviewer-ref: 5baa08ba66b1017f1e4d086caf7b1e92ce8fb44a # same commit as above; selects the reviewer script
       req-id-pattern: "RC-[0-9]+" # requirement ID in PR titles in EV_PnC_Consent_* repos
+      runner: ${{ vars.CI_RUNNER || 'copur-free' }}
     secrets:
       gemini-api-key: ${{ secrets.GEMINI_API_KEY }}
