@@ -1,0 +1,116 @@
+name: con-mvp
+
+services:
+  postgres:
+    image: postgres:17.11-alpine@sha256:e5d2edd28b1f8d40a0a6c0c9cdc545b19b56a0d5d88f94bc11a97d970d4700d0
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-evpnc_consent}
+      POSTGRES_USER: ${POSTGRES_USER:-evpnc}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - con-mvp-postgres-data:/var/lib/postgresql/data
+    cpus: "0.5"
+    mem_limit: 384m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-evpnc} -d ${POSTGRES_DB:-evpnc_consent}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 15s
+    restart: unless-stopped
+
+  redis:
+    image: redis:8.6.9-alpine@sha256:3e3576123ca0856a7060fae01421178e45f9965ebff00b012a934b2f34995e00
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - con-mvp-redis-data:/data
+    cpus: "0.25"
+    mem_limit: 128m
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  decision:
+    build:
+      context: ${CON_DECISION_CONTEXT:-../EV_PnC_Consent_decision}
+      dockerfile: Dockerfile
+    image: con-mvp-decision:local
+    env_file:
+      - .env
+    environment:
+      SERVER_ADDRESS: "0.0.0.0"
+      SERVER_PORT: "8080"
+      PUBLIC_BASE_URL: ${CON_DECISION_PUBLIC_BASE_URL:-http://localhost:18100}
+      OIDC_ISSUER_URL: ${CON_OIDC_ISSUER_URL:-http://localhost:18100}
+      OIDC_JWKS_URL: ""
+      AUTH_MODE: ${AUTH_MODE:-local-issuer}
+      OIDC_AUDIENCE: ${OIDC_AUDIENCE:-evpnc-consent-decision}
+      OPERATOR_USERNAME: ${OPERATOR_USERNAME:-operator}
+      OPERATOR_PASSWORD_HASH: ${OPERATOR_PASSWORD_HASH}
+      DATABASE_URL: ${DATABASE_URL:-jdbc:postgresql://postgres:5432/evpnc_consent}
+      DATABASE_USER: ${DATABASE_USER:-evpnc}
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD}
+      DATABASE_REQUIRED: ${DATABASE_REQUIRED:-true}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379}
+      JAVA_TOOL_OPTIONS: "-XX:MaxRAMPercentage=70.0"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${CON_DECISION_PORT:-18100}:8080"
+    volumes:
+      - con-mvp-issuer-keys:/var/lib/evpnc/keys
+    cpus: "1.0"
+    mem_limit: 768m
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/actuator/health/readiness | grep -q '\"UP\"'"]
+      interval: 5s
+      timeout: 3s
+      retries: 24
+    restart: unless-stopped
+
+  registry:
+    build:
+      context: ${CON_REGISTRY_CONTEXT:-../EV_PnC_Consent_registry}
+      dockerfile: Dockerfile
+    image: con-mvp-registry:local
+    env_file:
+      - .env
+    environment:
+      SERVER_ADDRESS: "0.0.0.0"
+      SERVER_PORT: "8080"
+      PUBLIC_BASE_URL: ${CON_REGISTRY_PUBLIC_BASE_URL:-http://localhost:18101}
+      CON_AUTH_ENABLED: ${CON_AUTH_ENABLED:-true}
+      CON_OIDC_JWKS_URI: ${CON_OIDC_JWKS_URI:-http://decision:8080/jwks.json}
+      CON_OIDC_ISSUER_URI: ${CON_OIDC_ISSUER_URL:-http://localhost:18100}
+      CON_OIDC_AUDIENCE: ${OIDC_AUDIENCE:-evpnc-consent-decision}
+      DECISION_SERVICE_URL: ${DECISION_SERVICE_URL:-http://decision:8080}
+      CON_BOOTSTRAP_TENANT_ID: ${CON_BOOTSTRAP_TENANT_ID:-tr-evpnc-emsp-01}
+      JAVA_TOOL_OPTIONS: "-XX:MaxRAMPercentage=70.0"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      decision:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${CON_REGISTRY_PORT:-18101}:8080"
+    cpus: "1.0"
+    mem_limit: 768m
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/actuator/health/readiness | grep -q '\"UP\"'"]
+      interval: 5s
+      timeout: 3s
+      retries: 24
+    restart: unless-stopped
+
+volumes:
+  con-mvp-postgres-data:
+  con-mvp-redis-data:
+  con-mvp-issuer-keys:
