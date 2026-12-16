@@ -23,8 +23,9 @@ EOF
     OP_PASS="$(sed -n 's/.*"password":"\([^"]*\)".*/\1/p' "$CRED_FILE")"
   fi
   OP_SALT="$(openssl rand -hex 16)"
-  OP_DERIVED="$(openssl kdf -keylen 32 -kdfopt digest:SHA256 -kdfopt "pass:$OP_PASS" -kdfopt "hexsalt:$OP_SALT" -kdfopt iter:120000 PBKDF2 | tr -d ':' | tr '[:upper:]' '[:lower:]')"
-  OP_HASH="pbkdf2:120000:$OP_SALT:$OP_DERIVED"
+  OP_ITERS="${OP_PBKDF2_ITERATIONS:-120000}"
+  OP_DERIVED="$(openssl kdf -keylen 32 -kdfopt digest:SHA256 -kdfopt "pass:$OP_PASS" -kdfopt "hexsalt:$OP_SALT" -kdfopt "iter:$OP_ITERS" PBKDF2 | tr -d ':' | tr '[:upper:]' '[:lower:]')"
+  OP_HASH="pbkdf2:$OP_ITERS:$OP_SALT:$OP_DERIVED"
   PG_PASS="$(openssl rand -hex 18)"
   APP_DB_PASS="$(openssl rand -hex 18)"
   cp "$REPO_DIR/.env.example" "$ENV_FILE"
