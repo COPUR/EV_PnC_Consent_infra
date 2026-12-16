@@ -55,6 +55,7 @@ services:
       DATABASE_PASSWORD: ${DATABASE_PASSWORD}
       DATABASE_REQUIRED: ${DATABASE_REQUIRED:-true}
       REDIS_URL: ${REDIS_URL:-redis://redis:6379}
+      CON_REGISTRY_BASE_URL: ${CON_REGISTRY_BASE_URL:-http://registry:8080}
       JAVA_TOOL_OPTIONS: "-XX:MaxRAMPercentage=70.0"
     depends_on:
       postgres:

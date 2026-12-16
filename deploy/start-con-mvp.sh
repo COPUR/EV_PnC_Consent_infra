@@ -36,6 +36,18 @@ EOF
   chmod 600 "$ENV_FILE"
 fi
 
+if [ -z "${CON_REGISTRY_CONTEXT:-}" ] && [ -f "$ENV_FILE" ]; then
+  CON_REGISTRY_CONTEXT="$(sed -n 's/^CON_REGISTRY_CONTEXT=//p' "$ENV_FILE" | head -n 1)"
+fi
+REGISTRY_CTX="${CON_REGISTRY_CONTEXT:-$REPO_DIR/../EV_PnC_Consent_registry}"
+case "$REGISTRY_CTX" in
+  /*) ;;
+  *) REGISTRY_CTX="$REPO_DIR/$REGISTRY_CTX" ;;
+esac
+if [ -x "$REGISTRY_CTX/gradlew" ] && ! find "$REGISTRY_CTX/build/libs" -maxdepth 1 -name '*.jar' 2>/dev/null | grep -q .; then
+  (cd "$REGISTRY_CTX" && ./gradlew --no-daemon bootJar)
+fi
+
 cd "$REPO_DIR"
 if [ -f "$OVERRIDE_FILE" ]; then
   docker compose -p con-mvp -f compose.con-mvp.yml -f "$OVERRIDE_FILE" --env-file "$ENV_FILE" up -d --build --wait
