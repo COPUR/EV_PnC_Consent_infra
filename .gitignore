@@ -42,6 +42,9 @@ gitleaks-report.json
 !.env.sample
 !.env.*.example
 tokens.env
+.local/
+compose.con-mvp.local.yml
+*.credentials
 
 # Key material (public example certs can be negated if tracked)
 *.pem

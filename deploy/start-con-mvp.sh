@@ -2,12 +2,12 @@
 set -eu
 
 REPO_DIR="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
-MAC_GUARD="${MAC_GUARD:-$HOME/grok-handover/tools/mac_guard.sh}"
+MAC_GUARD="${MAC_GUARD:-}"
 ENV_FILE="${ENV_FILE:-$REPO_DIR/.env}"
-CRED_FILE="${AUTH_USER_FILE:-$HOME/grok-handover/deploy/con-deliverable/operator.credentials}"
-OVERRIDE_FILE="${COMPOSE_OVERRIDE_FILE:-$HOME/grok-handover/deploy/con-deliverable/compose.con-mvp.local.yml}"
+CRED_FILE="${AUTH_USER_FILE:-$REPO_DIR/.local/operator.credentials}"
+OVERRIDE_FILE="${COMPOSE_OVERRIDE_FILE:-$REPO_DIR/compose.con-mvp.local.yml}"
 
-if [ -x "$MAC_GUARD" ]; then
+if [ -n "$MAC_GUARD" ] && [ -x "$MAC_GUARD" ]; then
   "$MAC_GUARD"
 fi
 
@@ -26,11 +26,12 @@ EOF
   OP_DERIVED="$(openssl kdf -keylen 32 -kdfopt digest:SHA256 -kdfopt "pass:$OP_PASS" -kdfopt "hexsalt:$OP_SALT" -kdfopt iter:120000 PBKDF2 | tr -d ':' | tr '[:upper:]' '[:lower:]')"
   OP_HASH="pbkdf2:120000:$OP_SALT:$OP_DERIVED"
   PG_PASS="$(openssl rand -hex 18)"
+  APP_DB_PASS="$(openssl rand -hex 18)"
   cp "$REPO_DIR/.env.example" "$ENV_FILE"
   sed -i.bak \
     -e "s|^OPERATOR_PASSWORD_HASH=.*|OPERATOR_PASSWORD_HASH=$OP_HASH|" \
     -e "s|^POSTGRES_PASSWORD=.*|POSTGRES_PASSWORD=$PG_PASS|" \
-    -e "s|^DATABASE_PASSWORD=.*|DATABASE_PASSWORD=$PG_PASS|" \
+    -e "s|^DATABASE_PASSWORD=.*|DATABASE_PASSWORD=$APP_DB_PASS|" \
     "$ENV_FILE"
   rm -f "$ENV_FILE.bak"
   chmod 600 "$ENV_FILE"
