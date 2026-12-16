@@ -22,7 +22,9 @@ EOF
   else
     OP_PASS="$(sed -n 's/.*"password":"\([^"]*\)".*/\1/p' "$CRED_FILE")"
   fi
-  OP_HASH="$(printf '%s' "$OP_PASS" | openssl dgst -sha256 | awk '{print $NF}')"
+  OP_SALT="$(openssl rand -hex 16)"
+  OP_DERIVED="$(openssl kdf -keylen 32 -kdfopt digest:SHA256 -kdfopt "pass:$OP_PASS" -kdfopt "hexsalt:$OP_SALT" -kdfopt iter:120000 PBKDF2 | tr -d ':' | tr '[:upper:]' '[:lower:]')"
+  OP_HASH="pbkdf2:120000:$OP_SALT:$OP_DERIVED"
   PG_PASS="$(openssl rand -hex 18)"
   cp "$REPO_DIR/.env.example" "$ENV_FILE"
   sed -i.bak \
