@@ -7,6 +7,10 @@ title = "EV_PNC gitleaks config"
 useDefault = true
 
 # Add reviewed false positives below, narrowly (a path AND/OR a regex), with a reason.
-# [[allowlists]]
-# description = "why this is safe"
-# paths = ['''docs/examples/sample-token\.md''']
+[[allowlists]]
+description = "Historical PR #7 false positive where empty OPERATOR_PASSWORD_HASH= precedes OP_PBKDF2_ITERATIONS=120000 in .env.example"
+condition = "AND"
+commits = ["6f4faa3a2b962dedfdb1e23df8a526462167810f"]
+paths = ['''^\.env\.example$''']
+regexTarget = "match"
+regexes = ['''OPERATOR_PASSWORD_HASH=\r?\nOP_PBKDF2_ITERATIONS''']
